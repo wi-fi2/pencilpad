@@ -122,6 +122,34 @@ body.right #side{left:auto;right:max(6px,env(safe-area-inset-right))}
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto;outline:none;caret-color:transparent}
 #pasteBox:focus{border-color:var(--accent);color:var(--ink)}
 .sheet p{margin:0 14px 10px;color:#d1d1d6}
+#bAgent{position:relative}
+#agentBadge{position:absolute;top:5px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#ff453a;color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px;line-height:18px}
+#agentBadge.on{display:grid}
+#banner{position:fixed;z-index:12;left:50%;top:calc(var(--top) + env(safe-area-inset-top) + 8px);transform:translate(-50%,-160%);visibility:hidden;transition:transform .25s,visibility .25s;width:min(560px,92vw);
+  background:var(--ui);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 50px #000d;padding:10px 12px;display:flex;gap:10px;align-items:center}
+#banner.show{transform:translate(-50%,0);visibility:visible}
+#banner img,.ibox img{width:72px;height:54px;object-fit:cover;border-radius:6px;flex:none;background:#2a2a2c}
+#banner .bt,.ibox div{flex:1;min-width:0}
+#banner .bt b,.ibox b{display:block;font-size:12px;color:var(--dim);font-weight:500;margin-bottom:2px}
+#banner .bt span,.ibox span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#askBar{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(var(--top) + env(safe-area-inset-top) + 6px);width:min(640px,calc(100vw - 150px));display:none;
+  background:#0b3566e8;border:1px solid #0a84ff90;border-radius:12px;padding:8px 8px 8px 12px;gap:8px;align-items:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 30px #0008}
+#askBar.open{display:flex}
+#askBar .q{flex:1;min-width:0;max-height:70px;overflow:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#askBar .q b{font-size:12px;color:#b9d7ff;display:block;font-weight:500;margin-bottom:2px}
+.hideui #askBar{display:none!important}
+#agentSheet{width:min(600px,94vw)}
+#agentSheet h3{margin:0;padding:14px;display:flex;gap:8px;align-items:center;font-size:17px;position:sticky;top:0;background:var(--ui);z-index:1}
+#agentSheet textarea{display:block;width:calc(100% - 28px);margin:0 14px 8px;height:120px;resize:none;font-size:16px}
+#agentSheet select{flex:1;min-width:0;height:40px;font-size:15px}
+#agentSheet .chk2{display:flex;gap:8px;align-items:center;min-width:0;color:var(--ink)}
+#agentSheet .chk2 input{width:22px;height:22px;accent-color:var(--accent)}
+#agentSheet code{background:var(--ui3);padding:1px 5px;border-radius:5px;font-size:13px}
+.areply{margin:4px 14px 14px;padding:12px;background:var(--ui2);border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto;-webkit-user-select:text;user-select:text;touch-action:pan-y;line-height:1.4}
+.areply .st{color:var(--dim);font-size:12px;margin-bottom:6px;white-space:normal}
+.areply a{color:var(--accent)}
+.ibox{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.ibox:active{background:var(--ui2)}
 </style>
 </head>
 <body>
@@ -132,6 +160,7 @@ body.right #side{left:auto;right:max(6px,env(safe-area-inset-right))}
 <div id="top">
   <div class="grp">
     <button class="txtb" id="bGallery">Gallery</button>
+    <button class="ib" id="bAgent" aria-label="Agents"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span id="agentBadge"></span></button>
     <button class="ib" id="bActions" aria-label="Actions"><svg viewBox="0 0 24 24"><path d="M15.5 3.5a5 5 0 0 0-4.7 6.7L3.6 17.4a1.9 1.9 0 0 0 2.7 2.7l7.2-7.2a5 5 0 0 0 6.6-4.8l-2.9 1.3-2.5-.9-.9-2.5z"/></svg></button>
     <button class="ib" id="bAdjust" aria-label="Adjustments"><svg viewBox="0 0 24 24"><path d="M4 20L14.5 9.5"/><path d="M13 6l3 3"/><path d="M17 2.5v3M17 12.5v3M20.5 9h-3M23 9h0M20 4.5l-1.5 1.5M20 13.5L18.5 12"/></svg></button>
     <button class="ib" id="bSelect" aria-label="Selection"><svg viewBox="0 0 24 24"><path d="M17.5 6.5c-2-3-9.5-2.8-10.5.6-1.2 4 9.8 3 10 7.3.2 3.8-7.5 4.6-10.5 2" stroke-dasharray="2.6 2.4"/></svg></button>
@@ -172,6 +201,9 @@ body.right #side{left:auto;right:max(6px,env(safe-area-inset-right))}
 <div id="bottom"></div>
 <div id="gallery"></div>
 <div id="toast"></div>
+<div id="banner"></div>
+<div id="askBar"></div>
+<div class="sheet" id="agentSheet"></div>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
@@ -1623,6 +1655,179 @@ function drawOverlay() {
   }
 }
 
+// ================= agents: pictures and questions from Claude & co., prompts to T3 Code =================
+const AG = { items: [], seen: new Set(store.get('agentSeen', [])), cur: null, tab: 'send', targets: null, agents: false, watch: null, draft: '' };
+let pollT = 0, bannerT = 0, watchT = 0;
+const who = (it) => String(it.from || 'Agent').split(' · ')[0];
+const ago = (t) => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+async function jget(p) { const r = await fetch(api(p), { cache: 'no-store' }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('the Mac answered ' + r.status)); return j; }
+async function jpost(p, body) {
+  const r = await fetch(api(p), { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('the Mac answered ' + r.status)); return j;
+}
+async function canvasData() { const b = await blobOf(exportCanvas(false)); return new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }
+function updBadge() {
+  const n = AG.items.length + (AG.watch && AG.watch.done && !AG.watch.read ? 1 : 0), b = $('#agentBadge');
+  b.textContent = n || ''; b.classList.toggle('on', n > 0);
+}
+async function pollInbox() {
+  clearTimeout(pollT);
+  if (!document.hidden) {
+    try {
+      const j = await jget('/inbox');
+      AG.agents = !!j.agents; AG.items = j.items || [];
+      const fresh = AG.items.filter((it) => !AG.seen.has(it.id));
+      if (fresh.length) { fresh.forEach((it) => AG.seen.add(it.id)); store.set('agentSeen', Array.from(AG.seen).slice(-300)); showBanner(fresh[fresh.length - 1]); }
+      if (AG.cur && !AG.items.some((it) => it.id === AG.cur.id)) closeAsk();
+      updBadge();
+      if ($('#agentSheet').classList.contains('open') && AG.tab === 'inbox') agentUI();
+    } catch (e) { /* the Mac is asleep or PencilPad stopped: try again shortly */ }
+  }
+  pollT = setTimeout(pollInbox, 2500);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollInbox(); if (AG.watch && !AG.watch.done) watchReply(); } });
+function showBanner(it) {
+  const b = $('#banner');
+  b.innerHTML = (it.image ? '<img src="' + api('/inbox/image?id=' + it.id) + '">' : '') +
+    '<div class="bt"><b>' + esc(it.from || 'Agent') + (it.wait ? ' · waiting for you' : '') + '</b><span>' + esc(it.prompt || 'Sent you a picture') + '</span></div>' +
+    '<button class="btn blue" id="bnOpen">Open</button><button class="btn" id="bnLater">Later</button>';
+  b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 15000);
+  $('#bnOpen').onclick = () => { b.classList.remove('show'); openItem(it); };
+  $('#bnLater').onclick = () => b.classList.remove('show');
+}
+async function openItem(it) {
+  closePops(); finishModes();
+  try {
+    if (it.image) docFromImage(await loadImg(api('/inbox/image?id=' + it.id)), 'From ' + who(it));
+    else { newDoc(Math.round(innerWidth * 1.5), Math.round(innerHeight * 1.5), 'Reply to ' + who(it)); fitView(); closeGallery(); }
+  } catch (e) { return toast('Could not open the picture: ' + (e.message || e), 4000); }
+  AG.cur = it; askUI();
+}
+function askUI() {
+  const it = AG.cur, b = $('#askBar');
+  if (!it) return b.classList.remove('open');
+  b.innerHTML = '<div class="q"><b>' + esc(it.from || 'Agent') + ' asks</b>' + esc(it.prompt || 'Mark up this picture') + '</div>' +
+    '<button class="btn blue" id="akReply">Reply</button><button class="btn" id="akHide" aria-label="Hide">✕</button>';
+  b.classList.add('open');
+  $('#akReply').onclick = () => openAgents('reply');
+  $('#akHide').onclick = () => { closeAsk(); toast('Still in the Agent inbox if you want to answer later', 2500); };
+}
+function closeAsk() { AG.cur = null; $('#askBar').classList.remove('open'); }
+async function sendReply(dismiss) {
+  const it = AG.cur; if (!it) return;
+  finishModes(); const btn = $('#agSend'); if (btn) btn.disabled = true;
+  toast(dismiss ? 'Declining…' : 'Sending your answer…', 15000);
+  try {
+    const body = { id: it.id, text: ($('#agText') || {}).value || '', dismiss: !!dismiss };
+    if (!dismiss && $('#agAttach').checked) body.png = await canvasData();
+    const j = await jpost('/reply', body);
+    closePops(); closeAsk(); AG.items = AG.items.filter((x) => x.id !== it.id); updBadge();
+    toast(dismiss ? 'Declined' : j.to === 'agent' ? 'Sent to ' + who(it) + ', who was waiting for it' :
+      j.to === 'thread' ? 'Sent into ' + who(it) + '’s T3 Code thread' : 'Answer saved on your Mac', 3500);
+  } catch (e) { toast('Not sent: ' + (e.message || e), 6000); if (btn) btn.disabled = false; }
+}
+function openAgents(tab) {
+  closePops(); $('#banner').classList.remove('show');
+  AG.tab = tab || (AG.items.length ? 'inbox' : 'send');
+  $('#agentSheet').classList.add('open'); agentUI();
+}
+function agentUI() {
+  const sh = $('#agentSheet'), close = '<span class="sp"></span><button class="btn" id="agClose">Close</button></h3>';
+  if (AG.tab === 'reply' && AG.cur) {
+    const it = AG.cur;
+    sh.innerHTML = '<h3>Reply to ' + esc(who(it)) + close + '<p>' + esc(it.prompt || 'Mark up this picture') + '</p>' +
+      '<textarea id="agText" placeholder="Add a note (optional)"></textarea>' +
+      '<div class="row" style="padding-top:0"><label class="chk2"><input type="checkbox" id="agAttach" checked> Send the canvas</label><span class="sp"></span>' +
+      '<button class="btn red" id="agDecline">Decline</button><button class="btn blue" id="agSend">Send reply</button></div>';
+    $('#agSend').onclick = () => sendReply(false); $('#agDecline').onclick = () => sendReply(true);
+  } else {
+    if (AG.tab === 'reply') AG.tab = 'inbox';
+    const tab = (t, label) => '<button data-t="' + t + '" class="' + (AG.tab === t ? 'on' : '') + '">' + label + '</button>';
+    let body = '';
+    if (AG.tab === 'inbox') {
+      body = AG.items.length ? AG.items.slice().reverse().map((it) => '<button class="ibox" data-id="' + it.id + '">' +
+          (it.image ? '<img src="' + api('/inbox/image?id=' + it.id) + '">' : '<img>') + '<div><b>' + esc(it.from || 'Agent') + ' · ' + ago(it.created) +
+          (it.wait ? ' · waiting' : '') + '</b><span>' + esc(it.prompt || 'A picture') + '</span></div></button>').join('')
+        : '<p>Nothing waiting. When Claude or another agent sends you a screenshot or a question, it appears here and as a banner at the top.</p>' +
+          '<p style="color:var(--dim)">Agents send with <code>pencilpad.py ask</code> or the <code>ipad_ask</code> tool.</p>';
+    } else if (!AG.agents) {
+      body = '<p>Sending prompts needs T3 Code’s <code>t3</code> command on the Mac (and PencilPad started without PENCILPAD_AGENTS=0).</p>';
+    } else {
+      body = '<div class="row" style="padding-top:0"><select id="agTarget"><option value="">Loading threads…</option></select><button class="btn" id="agRefresh" aria-label="Refresh">↻</button></div>' +
+        '<textarea id="agText" placeholder="Prompt for the agent. The canvas goes with it as an image."></textarea>' +
+        '<div class="row" style="padding-top:0"><label class="chk2"><input type="checkbox" id="agAttach" checked> Attach this canvas</label><span class="sp"></span>' +
+        '<button class="btn blue" id="agSend">Send</button></div><div id="agOut"></div>';
+    }
+    sh.innerHTML = '<h3>Agents' + close + '<div class="tabs">' + tab('send', 'Send to T3 Code') + tab('inbox', 'From agents' + (AG.items.length ? ' (' + AG.items.length + ')' : '')) + '</div>' + body;
+    $$('.tabs button', sh).forEach((b) => { b.onclick = () => { AG.tab = b.dataset.t; agentUI(); }; });
+    $$('.ibox', sh).forEach((b) => { b.onclick = () => { const it = AG.items.find((x) => x.id === b.dataset.id); if (it) openItem(it); }; });
+    if ($('#agTarget')) {
+      $('#agText').value = AG.draft; $('#agText').oninput = (e) => { AG.draft = e.target.value; };
+      $('#agTarget').onchange = (e) => store.set('agentTarget', e.target.value);
+      $('#agRefresh').onclick = () => loadTargets(true); $('#agSend').onclick = sendToAgent;
+      loadTargets(false); renderWatch();
+    }
+  }
+  $('#agClose').onclick = closePops;
+}
+async function loadTargets(force) {
+  if (!AG.targets || force) {
+    try { AG.targets = (await jget('/t3/targets')).projects || []; } catch (e) {
+      const sel = $('#agTarget'); if (sel) sel.innerHTML = '<option value="">' + esc('Could not list threads: ' + (e.message || e)) + '</option>'; return;
+    }
+  }
+  const sel = $('#agTarget'); if (!sel) return;
+  const want = store.get('agentTarget', '');
+  sel.innerHTML = '<option value="">Choose a thread…</option>' + AG.targets.map((p) => '<optgroup label="' + esc(p.title) + '">' +
+    p.threads.map((t) => '<option value="t:' + t.id + '">' + esc(t.title) + (t.status === 'running' ? ' · working' : '') + '</option>').join('') +
+    '<option value="p:' + p.id + '">＋ New thread in ' + esc(p.title) + '</option></optgroup>').join('');
+  if (want && sel.querySelector('option[value="' + want + '"]')) sel.value = want;
+}
+async function sendToAgent() {
+  const v = $('#agTarget').value, text = $('#agText').value.trim(), attach = $('#agAttach').checked;
+  if (!/^[tp]:/.test(v)) return toast('Choose a thread first');
+  if (!text && !attach) return toast('Write a prompt or attach the canvas');
+  finishModes(); $('#agSend').disabled = true;
+  AG.watch = { status: 'sending…', reply: '', since: Date.now() }; renderWatch();
+  try {
+    const body = { text }; if (v[0] === 't') body.thread = v.slice(2); else body.project = v.slice(2);
+    if (attach) body.png = await canvasData();
+    const j = await jpost('/t3/send', body);
+    AG.draft = ''; if ($('#agText')) $('#agText').value = '';
+    AG.watch = { thread: j.thread, before: j.before, since: Date.now(), status: 'sent, waiting for the agent…', reply: '' };
+    store.set('agentTarget', 't:' + j.thread); if (v[0] === 'p') loadTargets(true);
+    renderWatch(); watchT = setTimeout(watchReply, 2000);
+  } catch (e) { AG.watch = { done: true, read: true, status: 'Not sent: ' + (e.message || e), reply: '' }; renderWatch(); }
+  const b = $('#agSend'); if (b) b.disabled = false;
+}
+async function watchReply() {
+  clearTimeout(watchT); const w = AG.watch; if (!w || w.done || !w.thread) return;
+  try {
+    const j = await jget('/t3/show?thread=' + encodeURIComponent(w.thread));
+    w.title = j.title; w.link = j.link;
+    const fresh = j.replyRun && j.replyRun !== w.before;
+    if (fresh) w.reply = j.reply || '';
+    if (j.pending) { w.done = true; w.status = 'needs your answer in T3 Code'; }
+    else if (fresh && j.status !== 'running' && j.status !== 'starting') { w.done = true; w.status = 'replied'; }
+    else w.status = j.status === 'running' ? (fresh ? 'working…' : 'working on it (or finishing an earlier turn)…') : 'waiting for the agent…';
+  } catch (e) { w.status = 'could not check: ' + (e.message || e); }
+  const open = $('#agentSheet').classList.contains('open') && AG.tab === 'send';
+  if (w.done) { w.read = open; updBadge(); if (!open) toast('Reply from ' + (w.title || 'T3 Code') + ': tap the speech bubble', 5000); }
+  renderWatch();
+  if (!w.done && Date.now() - w.since < 60 * 60e3) watchT = setTimeout(watchReply, 3000);
+}
+function renderWatch() {
+  const out = $('#agOut'), w = AG.watch; if (!out) return;
+  if (!w) { out.innerHTML = ''; return; }
+  if (w.done) { w.read = true; updBadge(); }
+  out.innerHTML = '<div class="areply"><div class="st">' + esc(w.title || 'T3 Code') + ' · ' + esc(w.status) +
+    (w.link && w.done ? ' · <a href="' + esc(w.link) + '" target="_blank" rel="noopener">open in T3 Code</a>' : '') + '</div>' + esc(w.reply || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>') + '</div>';
+}
+$('#bAgent').onclick = () => {
+  if ($('#agentSheet').classList.contains('open')) return closePops();
+  openAgents(AG.cur ? 'reply' : (AG.watch && AG.watch.done && !AG.watch.read ? 'send' : undefined));
+};
+
 // ================= keyboard (Magic Keyboard) =================
 addEventListener('keydown', (e) => {
   if (/input|textarea|select/i.test(e.target.tagName)) return;
@@ -1645,6 +1850,7 @@ async function start() {
   recs.sort((a, b) => b.updated - a.updated);
   if (recs[0]) await openRec(recs[0]); else newDoc(Math.round(innerWidth * 1.5), Math.round(innerHeight * 1.5));
   markTools(); updSide(); updUndo(); fitView(); render();
+  pollInbox();
   window.__pp = { S, get D() { return D; }, H, composite, undo, redo, setTool, floodFill, detectShape, adjOpen, adjApply, xfDone, setColor, layerAction, structChange, newLayer, saveDoc, idb };
 }
 start();

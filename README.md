@@ -14,6 +14,7 @@ PencilPad is one Python file and one HTML page. The Mac runs a small server on y
 - **Annotate anything:** paste an image or a photo, load an image by its web address, or grab the Mac's screen and draw on top of it.
 - **Send to Mac:** saves the canvas to `sketches/sketch-YYYYMMDD-HHMMSS.png`, updates `sketches/latest.png`, copies the image to the Mac clipboard and shows a notification.
 - **Gallery:** reopen recent sketches from the Mac on the iPad.
+- **Talk to AI agents:** an agent (Claude, Codex, Gemini, T3 Code) can send a screenshot and a question to the iPad and get your annotated answer back; from the iPad you can send a prompt with your sketch into a T3 Code thread and read the reply. See [Work with AI agents](#work-with-ai-agents-claude-codex-gemini-t3-code).
 
 ## Quick start
 
@@ -47,7 +48,7 @@ The toolbar, left to right:
 
 | Where | Buttons |
 |---|---|
-| Top left | **Gallery**, **Actions** (wrench), **Adjustments** (wand), **Selection** (lasso), **Transform** (arrow), **Send to Mac** (paper plane) |
+| Top left | **Gallery**, **Agents** (speech bubble, see [Work with AI agents](#work-with-ai-agents-claude-codex-gemini-t3-code)), **Actions** (wrench), **Adjustments** (wand), **Selection** (lasso), **Transform** (arrow), **Send to Mac** (paper plane) |
 | Top right | **Paint**, **Smudge**, **Erase**, **Layers**, and the **colour** circle |
 | Left side | Brush **size** slider, **eyedropper**, brush **opacity** slider, **undo** and **redo** |
 
@@ -128,6 +129,73 @@ python3 pencilpad.py wait        # waits up to 900 s
 python3 pencilpad.py wait 120    # custom timeout in seconds
 ```
 
+## Work with AI agents (Claude, Codex, Gemini, T3 Code)
+
+PencilPad can pass screenshots back and forth between your iPad and an AI coding agent, in both directions.
+
+- **Agent to iPad:** the agent sends you a picture (a file, or a screenshot of your Mac) with a question. You mark it up with the Pencil and reply; the agent gets your annotated image and your note.
+- **iPad to agent:** you write a prompt on the iPad, attach the canvas, and send it straight into a [T3 Code](https://t3.codes) thread. The agent's reply appears on the iPad.
+
+### An agent asks you something
+
+When an agent sends something, a banner slides down on the iPad and the speech-bubble button shows a badge:
+
+![A banner on the iPad: Claude asks which part of the checkout to change, with a thumbnail of the screenshot](docs/screenshots/11-agent-question.png)
+
+Tap **Open**. The picture opens as a new canvas, with your drawing layer on top and the question pinned above it. Circle things, write, point:
+
+![The checkout screenshot with the "Continue to payment" button circled in red and "make this a big blue button" written below](docs/screenshots/12-agent-annotate.png)
+
+Tap **Reply**, add a typed note if you like, and **Send reply**. **Decline** tells the agent you won't answer. The ✕ on the question bar just hides it; the question stays in the speech-bubble inbox under **From agents** until you answer.
+
+![The reply sheet with a typed note and the Send the canvas option](docs/screenshots/13-agent-reply.png)
+
+If the agent is still waiting, it gets the answer right away. If it stopped waiting and it runs in T3 Code, PencilPad posts your answer into its thread as a new message, so nothing is lost.
+
+### How agents send to the iPad
+
+**From any terminal** (any agent that can run commands can use this):
+
+```bash
+python3 pencilpad.py ask "Which button should be bigger? Circle it." --image shot.png
+python3 pencilpad.py ask "What looks wrong here?" --screen        # sends a screenshot of the Mac
+python3 pencilpad.py show result.png "Here is the new layout"        # show only, don't wait
+```
+
+`ask` waits (15 minutes by default, `--timeout` to change), then prints your note and the path of your annotated PNG (`--json` for JSON). Exit codes: 0 answered, 2 timed out, 3 declined. If PencilPad isn't running, `ask` and `show` start it in the background.
+
+**As MCP tools**, so the agent sees your sketch as an image without reading a file. `pencilpad_mcp.py` is an MCP server (standard library only) with four tools:
+
+| Tool | What it does |
+|---|---|
+| `ipad_ask` | Shows a question and a picture (`image_path` or `mac_screen`) and waits for your annotated reply |
+| `ipad_show` | Shows a picture without waiting |
+| `ipad_wait` | Keeps waiting for an earlier question |
+| `ipad_latest_sketch` | Returns the newest sketch you sent from the iPad |
+
+Add it to your harness:
+
+```bash
+claude mcp add --scope user pencilpad -- python3 /path/to/pencilpad/pencilpad_mcp.py   # Claude Code
+codex mcp add pencilpad -- python3 /path/to/pencilpad/pencilpad_mcp.py                 # Codex
+```
+
+In T3 Code, add it once under the environment's MCP servers (command `python3`, argument the path to `pencilpad_mcp.py`) and every provider gets it. Any other MCP client can launch it the same way, over stdio.
+
+Then just ask, for example: *"Show my Mac screen on the iPad and ask me which panel to redesign."*
+
+### Send a prompt from the iPad to T3 Code
+
+Tap the speech bubble, then **Send to T3 Code**. Pick a thread (your recent threads, grouped by project) or **＋ New thread in** a project, write the prompt, keep **Attach this canvas** on, and tap **Send**:
+
+![The Agents sheet: a new thread in a project is selected and a prompt is typed, with Attach this canvas checked](docs/screenshots/14-send-to-t3.png)
+
+The prompt goes to the thread with the path of your sketch, which the agent opens and looks at. A busy thread gets it as its next turn; nothing is interrupted. The sheet follows the thread and shows the agent's reply when it's done, with a link to open the thread in T3 Code:
+
+![The agent's reply shown on the iPad: it identified the circled Continue to payment button and the request to make it big and blue](docs/screenshots/15-t3-reply.png)
+
+This uses T3 Code's `t3` command on the Mac (`t3 thread send`, `t3 thread start`, `t3 thread show`), so T3 Code must be installed and running. A new thread uses the project's default model, or the model of your most recent thread if the project has none.
+
 ## How it works
 
 | Endpoint | What it does |
@@ -137,16 +205,25 @@ python3 pencilpad.py wait 120    # custom timeout in seconds
 | `GET /list`, `GET /file` | Lists and serves recent sketches for the gallery |
 | `GET /fetch?url=` | Downloads an image for the iPad, since Safari can't read other sites' images directly |
 | `GET /screenshot` | Captures the Mac's main screen to annotate |
+| `POST /push` | An agent sends a question and a picture (base64 PNG, or `screen: true`) to the iPad inbox |
+| `GET /inbox`, `GET /inbox/image` | The iPad polls for new questions every 2.5 s and loads their pictures |
+| `POST /reply` | The iPad answers (note + PNG) or declines a question |
+| `GET /wait?id=` | Long poll: an agent waits for the answer to its question |
+| `GET /t3/targets`, `POST /t3/send`, `GET /t3/show` | Lists T3 Code threads, sends a prompt (and sketch) to one, and reads its reply, through the `t3` command |
+
+Questions live in `inbox/` next to the script (one JSON file each, plus the picture), so they survive a restart.
 
 ## Security
 
 - Every request needs the key in the address (`?k=...`), compared in constant time. The key is created once with `secrets.token_urlsafe` and kept in `.token` (mode 600), so a Home Screen bookmark keeps working.
 - The server listens on your local network over plain HTTP. Use it on a network you trust, and stop it (Ctrl+C) when you're done.
+- **Agent prompts:** anyone with the key can send prompts into your T3 Code threads, and those agents can run commands on your Mac. Treat the key like a password, use PencilPad only on a network you trust, and start it with `PENCILPAD_AGENTS=0 python3 pencilpad.py` to turn sending prompts off. Questions from agents (`/push`) and the MCP server only talk to the server on this Mac.
 - Uploads must be PNGs (80 MB max); image downloads are limited to 25 MB and must really be images; gallery file names are checked against a strict pattern, so no other files can be read.
 
 ## Notes
 
 - **Mac screen** needs Screen Recording permission for the app that runs the server (System Settings, Privacy & Security).
+- Late answers reach a T3 Code agent through `$T3CODE_THREAD_ID`, which T3 Code sets for its agents. Some harnesses don't pass environment variables to MCP servers; then only a waiting agent gets the answer.
 - The clipboard copy and notification use `osascript`, so they are macOS only; the drawing page works in any modern browser.
 
 ## License

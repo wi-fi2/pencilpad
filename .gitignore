@@ -1,5 +1,7 @@
 .token
 sketches/
+inbox/
+pencilpad.log
 __pycache__/
 *.pyc
 .DS_Store
